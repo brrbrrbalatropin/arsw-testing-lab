@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Orders App</title>
+</head>
+<body>
+<h1>Gestión de Pedidos</h1>
+
+<section>
+    <h2>Crear pedido</h2>
+    <input data-testid="customer-id" placeholder="Customer ID" />
+    <input data-testid="order-total" type="number" placeholder="Total" />
+    <button data-testid="create-order">Crear pedido</button>
+    <div data-testid="order-status"></div>
+</section>
+
+<section>
+    <h2>Consultar pedido</h2>
+    <input data-testid="search-id" placeholder="ID del pedido" />
+    <button data-testid="search-button">Buscar</button>
+    <div data-testid="search-result"></div>
+</section>
+
+<script>
+    const API_URL = "http://localhost:8080/orders";
+
+    document.querySelector('[data-testid="create-order"]').addEventListener('click', async () => {
+        const customerId = document.querySelector('[data-testid="customer-id"]').value;
+        const total = Number(document.querySelector('[data-testid="order-total"]').value);
+        const statusDiv = document.querySelector('[data-testid="order-status"]');
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ customerId, total })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                statusDiv.textContent = `${data.status} - ${data.id}`;
+            } else {
+                statusDiv.textContent = 'ERROR: total inválido';
+            }
+        } catch (err) {
+            statusDiv.textContent = 'ERROR: no se pudo conectar con la API';
+        }
+    });
+
+    document.querySelector('[data-testid="search-button"]').addEventListener('click', async () => {
+        const id = document.querySelector('[data-testid="search-id"]').value;
+        const resultDiv = document.querySelector('[data-testid="search-result"]');
+
+        try {
+            const response = await fetch(`${API_URL}/${id}`);
+            if (response.ok) {
+                const data = await response.json();
+                resultDiv.textContent = `${data.id} - ${data.customerId} - ${data.status}`;
+            } else {
+                resultDiv.textContent = 'ERROR: pedido no encontrado';
+            }
+        } catch (err) {
+            resultDiv.textContent = 'ERROR: no se pudo conectar con la API';
+        }
+    });
+</script>
+</body>
+</html>
